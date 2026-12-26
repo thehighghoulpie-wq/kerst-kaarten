@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#6d0c1c">
+<title>Kerstkaarten</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% 20%,#a31730,#3d0511) fixed;color:#fff6e6;display:flex;flex-direction:column;height:100dvh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+main{flex:1;min-height:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:0 auto}
+h1{margin:0;text-align:center;font-family:Georgia,serif;color:#f6d98c;font-size:26px}
+.sub{text-align:center;font-size:17px;margin:0;opacity:.92;line-height:1.35}
+.card{flex:1;min-height:230px;background:#fffaf0;color:#2b2320;border-radius:26px;border:4px solid #e9c46a;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.card.pop{animation:p .28s ease-out}@keyframes p{from{transform:scale(.9) rotate(-1.5deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.card.pop{animation:none}}
+.ic{font-size:72px;line-height:1.1}.big{font-family:Georgia,serif;font-weight:700;font-size:34px;line-height:1.15;color:#8e1023;overflow-wrap:anywhere}
+.tx{font-size:22px;line-height:1.35}.clock{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;color:#14532d}
+button{font:inherit;border:0;cursor:pointer}
+.b{background:#f0cd7a;color:#2b2320;font-weight:800;font-size:22px;border-radius:18px;padding:17px 12px;width:100%;min-height:62px}
+.b:active{transform:scale(.97)}.b.g{background:#1d8a5a;color:#fff}.b.o{background:#ffffff26;color:#fff6e6}
+.r{display:flex;gap:10px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);background:#2b030b;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;color:#fff6e6;font-size:12px;font-weight:700;padding:7px 0;border-radius:12px;opacity:.75}
+nav button span{display:block;font-size:25px;line-height:1.25}nav button.on{background:#8e1023;opacity:1;color:#f6d98c}
+</style></head><body>
+<main id="m"></main><nav id="n"></nav>
+<script>
+const DUEL=[['✂️','Steen, papier, schaar','Wie het eerst twee keer wint.'],['🎤','Kerstliedbattle','Zing om de beurt een regel. Wie vastloopt of herhaalt, verliest.'],['🎅','Kerstman zegt','Doe de opdracht alleen na “Kerstman zegt”. Fout? Dan verlies je. Tien opdrachten goed? Dan win je.'],['👀','Sneeuwbalstaren','Kijk elkaar aan. Wie knippert of lacht, verliest.'],['🎁','Inpakrace','Pak allebei iets in. Wie het eerst netjes klaar is, wint.'],['🧝','Elfenstem','Zeg “Vrolijk kerstfeest” met je gekste stem. Een ander paartje kiest de winnaar.']];
+const ACTIE=[['🎅','Kerstmans keuze','Kies twee spelers. Zij moeten ruilen.'],['😈','Grinch','Ruil met iemand naar keuze. Jullie twee zijn bevroren tot jij weer aan de beurt bent.'],['🪞','Spiegel','Doe de laatste ruil nog eens, maar met twee andere spelers. Nog niet geruild? Trek een nieuwe kaart.'],['🌿','Maretak','Kies een partner. Ruil en geef elkaar een high five.'],['❄️','Sneeuwdag','Iedereen geeft zijn cadeau één plek naar links. Cadeaus op slot blijven liggen: sla die plek over.'],['🖐️','Even voelen','Voel 5 seconden aan een cadeau. Niet schudden! Ruil het daarna met dat van jou.'],['🧊','Bevriezen','Kies een cadeau. Het mag drie beurten niet geruild worden.'],['⏪','Terugdraaien','De laatste ruil gaat terug. Nog niet geruild? Trek een nieuwe kaart.'],['🧝','Kerstelf','Kies een hulpje. Ruil met elkaar. Daarna mag je hulpje ook met iemand ruilen.'],['🃏','Joker','Kies een regel uit dit spel en voer hem één keer uit.']];
+const DOE=['Klap in je handen','Draai een rondje','Spring één keer','Raak je neus aan','Steek je tong uit','Sta op één been','Zwaai naar iemand','Lach als de Kerstman: ho ho ho','Doe een rendier na','Rij op een slee','Raak je tenen aan','Doe je ogen dicht','Maak een gewei met je handen','Geef jezelf een knuffel','Bibber van de kou','Steek je armen omhoog','Dans als een elf','Bevries als een sneeuwpop'];
+const WOORD=['Sneeuwman','Kerstsok','Maretak','Slee','Rendier','Zuurstok','Kerstbal','Open haard','Sneeuwbal','Kerstkrans','Peperkoekman','Kerstman','Elf','Ster','Cadeau','Sneeuwvlok','IJspegel','Schoorsteen','Kerstmuts','Kaars','Kerstboom','Slinger','Schaatsen','Kalkoen','Engel','Kerstkaart','Warme chocolademelk','Vuurwerk','Kerstlied','Lampjes','Oliebol','Handschoenen','Sjaal','Skiën','Pinguïn','IJsbeer','Inpakpapier','Kerstbel','Toetje','Trui','Dansen','Sneeuwschuiver','Champagne','Koekjes bakken','Slapen'];
+const LIED=['Jingle Bells','Stille nacht','O denneboom','Feliz Navidad','Last Christmas','All I Want for Christmas Is You','Rudolph the Red-Nosed Reindeer','Let It Snow','Driving Home for Christmas','White Christmas','We Wish You a Merry Christmas','Wonderful Christmastime','Do They Know It’s Christmas?'];
+const DOB=['Ruil met de persoon links van je.','Ruil met de persoon rechts van je.','Ruil met iemand naar keuze.','Trek een actiekaart!','Kies twee anderen. Zij moeten ruilen.','Ruil met iemand naar keuze en gooi nog een keer.'];
+const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n);
+// Elke stapel wordt geschud. Pas als alles geweest is, begint hij opnieuw. Blijft bewaard na verversen.
+let S={};try{S=JSON.parse(localStorage.kerst||'{}')}catch(e){}
+const save=()=>{try{localStorage.kerst=JSON.stringify(S)}catch(e){}};
+function draw(k,list){let b=S[k];if(!Array.isArray(b)||!b.length||b.some(i=>!(i<list.length))){b=list.map((_,i)=>i);for(let i=b.length-1;i;i--){const j=rnd(i+1);[b[i],b[j]]=[b[j],b[i]]}
+ if(b.length>1&&b[b.length-1]===S[k+'L'])b.reverse()}
+ const i=b.pop();S[k]=b;S[k+'L']=i;save();return list[i]}
+let ac,tick,end=0;
+function beep(f=880,d=.18,at=0){try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const alarm=()=>{[0,.3,.6].forEach(a=>beep(660,.28,a));navigator.vibrate&&navigator.vibrate([300,120,300,120,500])};
+const stop=()=>{clearInterval(tick);tick=0};
+let lock;async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>document.visibilityState=='visible'&&awake());document.addEventListener('click',()=>(!lock||lock.released)&&awake());
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function run(sec,done){stop();end=Date.now()+sec*1000;let last=sec;tick=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000)),c=$('#clock');if(c)c.textContent=fmt(s);if(s!==last&&s<=5&&s>0)beep(990,.08);last=s;if(!s){stop();alarm();done()}},200)}
+const view=(h,sub,card,btns)=>{$('#m').innerHTML=`<h1>${h}</h1><p class="sub">${sub}</p><div class="card pop" id="card">${card}</div>${btns}`;$('#m').scrollTop=0};
+const face=([i,t,d])=>`<div class="ic">${i}</div><div class="big">${t}</div><div class="tx">${d||''}</div>`;
+const btn=(t,f,c='')=>`<button class="b ${c}" onclick="${f}">${t}</button>`;
+const back=(i,t)=>`<div class="ic">${i}</div><div class="tx">${t}</div>`;
+/* spel 2 */
+function duel(go){const c=go&&draw('duel',DUEL);view('Spel 2: Duelkaart','Elk paartje trekt een kaart. De winnaar kiest: ruilen of houden.',c?face(c):back('⚔️','Tik op de knop voor een duel.'),(c&&c[1]=='Kerstman zegt'?btn('🎅 Start de opdrachten','zegt(1)','g'):'')+btn(c?'Volgend duel':'Trek een duelkaart','duel(1)'))}
+let zn=0,zb=[];
+function zegt(first){if(first){zn=0;zb=[1,1,1,1,1,1,0,0,0,0].sort(()=>Math.random()-.5)}
+ if(zn==10)return view('Kerstman zegt','Klaar!',face(['🏁','Tien opdrachten!','Alles goed? Dan win je het duel.']),btn('Terug naar de duels','duel()'));
+ const d=draw('doe',DOE),k=zb[zn++];view('Kerstman zegt','Alleen de Kerstman kijkt. Lees precies voor wat er staat.',`<div class="tx">Opdracht ${zn} van 10</div><div class="big">${k?'“Kerstman zegt: '+d.charAt(0).toLowerCase()+d.slice(1)+'!”':'“'+d+'!”'}</div><div class="tx" style="font-weight:800;color:${k?'#14532d':'#b3261e'}">${k?'✅ Wel doen':'⛔ Niet doen!'}</div>`,btn('Volgende opdracht','zegt()')+btn('Stoppen','duel()','o'))}
+/* spel 3 */
+function dob(go){if(!go)return view('Spel 3: Dobbelsteen','Gooi om de beurt en doe wat er staat.',back('🎲','Tik op de knop om te gooien.'),btn('Gooi!','dob(1)'));
+ const n=rnd(6);view('Spel 3: Dobbelsteen','Gooi om de beurt en doe wat er staat.',`<div style="font-size:112px;line-height:1;color:#d6283a">${'⚀⚁⚂⚃⚄⚅'[n]}\uFE0E</div><div class="big">${n+1}</div><div class="tx">${DOB[n]}</div>`,(n==3?btn('🃏 Trek een actiekaart','go(2);actie(1)','g'):'')+btn('Gooi opnieuw','dob(1)'))}
+function actie(go){const c=go&&draw('actie',ACTIE);view('Spel 3: Actiekaart','Vier gegooid? Trek een kaart.',c?face(c):back('🃏','Tik op de knop voor een actie.'),btn(c?'Nieuwe kaart':'Trek een actiekaart','actie(1)')+(c?btn('🎲 Terug naar de dobbelsteen','go(1)','o'):''))}
+/* spel 4 */
+let w,score=0;
+function woord(){stop();view('Spel 4: Woorden raden','Houd de telefoon zo dat je team het woord niet ziet. Beeld het uit en praat niet!',back('🎭','Je krijgt 60 seconden.'),btn('Start 60 seconden','ws()','g'))}
+function ws(){score=0;beep(1);nw();run(60,()=>view('Tijd is om!','Geef de telefoon aan het volgende team.',face(['🎉',score+(score==1?' woord':' woorden'),'Schrijf de score op.']),btn('Volgend team','woord()')))}
+function nw(){w=draw('woord',WOORD);view('Beeld uit!','Goed geraden: '+score,`<div class="clock" id="clock">${tick?fmt(Math.max(0,Math.ceil((end-Date.now())/1000))):'1:00'}</div><div class="big" style="font-size:42px">${w}</div>`,btn('✅ Geraden','score++;nw()','g')+btn('Overslaan','nw()','o'))}
+function lied(go){const c=go&&draw('lied',LIED);view('Spel 4: Liedquiz','Alleen de spelleider kijkt! Speel vijf seconden van dit lied.',c?face(['🎵',c,'Nog '+S.lied.length+' liedjes in de stapel.']):back('🎵','Eerste team met vijf punten wint.'),btn(c?'Volgend lied':'Kies een lied','lied(1)'))}
+function toren(go){if(!go){stop();return view('Spel 4: Kerstboomtoren','Bouw de hoogste boom met 20 bekertjes en inpakpapier. Hij moet los staan!',`<div class="ic">🎄</div><div class="clock">3:00</div>`,btn('Start 3 minuten','toren(1)','g'))}
+ beep(1);view('Bouwen maar!','De hoogste boom die los staat, wint.',`<div class="ic">🎄</div><div class="clock" id="clock" style="font-size:80px">3:00</div>`,btn('Stoppen','toren()','o'));run(180,()=>view('Handen los!','Welke boom is het hoogst?',face(['🏆','Tijd is om!','Meet de torens. De winnaars mogen ruilen.']),btn('Opnieuw','toren()')))}
+const TAB=[['⚔️','Duel',duel],['🎲','Gooien',dob],['🃏','Actie',actie],['🎭','Woorden',woord],['🎵','Liedjes',lied],['🎄','Toren',toren]];
+function go(i){stop();$('#n').innerHTML=TAB.map((t,j)=>`<button class="${i==j?'on':''}" ${i==j?'aria-current="page"':''} onclick="go(${j})"><span>${t[0]}</span>${t[1]}</button>`).join('');TAB[i][2]()}
+go(0);
+</script></body></html>
