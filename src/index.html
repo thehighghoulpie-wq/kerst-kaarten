@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#6d0c1c">
+<title>Kerstspel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+body{font-family:system-ui,sans-serif;font-size:19px;line-height:1.35;background:radial-gradient(circle at 50% 20%,#a31730,#3d0511) fixed;color:#fff6e6;display:flex;flex-direction:column;height:100dvh;touch-action:manipulation}
+header{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;background:#2b030b;font-size:15px;font-weight:700;gap:10px}
+header b{color:#f6d98c;letter-spacing:.12em}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e2574c;margin-right:6px}.dot.on{background:#4fd18b}
+main{flex:1;min-height:0;overflow:auto;padding:14px 16px 22px;display:flex;flex-direction:column;gap:12px;max-width:600px;width:100%;margin:0 auto}
+h1{margin:0;text-align:center;font-family:Georgia,serif;color:#f6d98c;font-size:27px;line-height:1.15}p{margin:0}.s{text-align:center;opacity:.95}
+.card{background:#fffaf0;color:#2b2320;border-radius:24px;border:4px solid #e9c46a;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.card.f{flex:1 0 auto;min-height:210px}.ic{font-size:62px;line-height:1.1}.big{font-family:Georgia,serif;font-weight:700;font-size:31px;line-height:1.15;color:#8e1023;overflow-wrap:anywhere;max-width:100%}
+.clock{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;color:#14532d}
+button,input{font:inherit}button{border:0;cursor:pointer}button:disabled{opacity:.45}
+.b{background:#f0cd7a;color:#2b2320;font-weight:800;font-size:20px;border-radius:16px;padding:14px 10px;width:100%;min-height:56px;overflow-wrap:anywhere}.b:active{transform:scale(.97)}
+.b.g{background:#1d8a5a;color:#fff}.b.o{background:#ffffff26;color:#fff6e6}.b.r{background:#c0303f;color:#fff}.b.sel{outline:5px solid #4fd18b}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.li{background:#ffffff1c;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}.row{display:flex;gap:8px;align-items:center}.row>span:first-child{flex:1;overflow-wrap:anywhere}
+.mini{background:#ffffff2b;color:#fff6e6;border-radius:11px;padding:8px 11px;font-size:16px;font-weight:700;min-height:42px;min-width:44px}.mini.on{background:#1d8a5a}
+input[type=text]{width:100%;padding:14px;border-radius:14px;border:3px solid #e9c46a;font-size:21px;background:#fffaf0;color:#2b2320;min-width:0}
+label.k{display:flex;gap:12px;align-items:center;justify-content:center;font-weight:700}label.k input{width:26px;height:26px}
+.code{font-size:52px;font-weight:800;letter-spacing:.16em;margin-right:-.16em;color:#8e1023;line-height:1}
+.qr svg{width:190px;height:190px;display:block}
+.st p{margin:0 0 14px;font-size:21px;line-height:1.55}.w{font:inherit;font-weight:800;color:#fff;border-radius:10px;padding:5px 12px;margin:2px 0}.w.d{opacity:.4}.w.nx{outline:4px solid #f0cd7a}
+.LINKS{background:#14753f}.RECHTS{background:#c0203a}.KERSTMAN{background:#8a6414}.RENDIER{background:#1f4e8c}
+.sig{color:#fff;border-color:#fff}.sig .big{color:#fff;font-size:50px}.sig .ic{font-size:96px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);background:#2b030b;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}nav:empty{display:none}
+nav button{background:none;color:#fff6e6;font-size:12px;font-weight:700;padding:6px 0;border-radius:12px}nav span{display:block;font-size:23px;line-height:1.25}nav .on{background:#8e1023;color:#f6d98c}
+.err{background:#fff;color:#a01525;border-radius:14px;padding:11px;text-align:center;font-weight:700}a{color:#f6d98c;text-align:center;padding:8px}
+</style></head><body>
+<header id="h" hidden></header><main id="m"><p class="s">Laden…</p></main><nav id="n"></nav>
+<script src="mqtt.min.js"></script><script src="qrcode.js"></script><script src="story.js"></script><script src="engine.js"></script><script src="net.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get:k=>{try{return JSON.parse(localStorage['kk_'+k])}catch(e){return null}},set:(k,v)=>{try{localStorage['kk_'+k]=JSON.stringify(v)}catch(e){}},del:k=>{try{localStorage.removeItem('kk_'+k)}catch(e){}}};
+const me=LS.get('id')||('s'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36)).join(''));LS.set('id',me);
+let S=null,N=null,host=false,code='',aan=false,on=[],tEnd=0,seen={},wil=null,fout='',laatst=0,sel=[],voor=0,zegt=null,mijn='',pn=-1,no=[],hbT=0,joinT=0;
+/* ---------- geluid, trillen, scherm aan ---------- */
+let ac;function beep(f=880,d=.18,at=0){try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const tril=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let lock;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){awake();if(N){N.wek();if(host)pub();else N.send({t:'hi',by:me,v:1})}}});
+/* ---------- verbinding ---------- */
+const isOn=id=>id==me||on.includes(id);
+function pub(){if(!host||!S||!N)return;const nu=Date.now();on=S.P.filter(p=>p.tel&&(p.id==me||nu-(seen[p.id]||0)<32000)).map(p=>p.id);const tm=S.G.team&&S.G.team.tm;hbT=nu;N.send({S,on,no,left:tm?tm-nu:0})}
+function bewaar(){LS.set('sessie',{code,host,t:Date.now()});if(host)LS.set('stand',S)}
+function doe(a){a.by=me;if(host){if(act(S,a)){bewaar();pub();teken()}}else if(N)N.send(a)}
+function vanSpeler(a){if(!a||typeof a.by!='string'||a.by==S.host)return;seen[a.by]=Date.now();
+ if(a.t=='hi'){const nw=!on.includes(a.by)&&pl(S,a.by);if(a.v||nw)pub();if(nw&&S.ph=='lobby')teken();return}
+ if(a.t=='join'){const q=S.P.find(p=>p.name.toLowerCase()==String(a.name||'').trim().toLowerCase());a.off=q&&q.id!=S.host&&q.id!=a.by&&!(Date.now()-(seen[q.id]||0)<32000)}
+ const ok=act(S,a);if(a.t=='join'&&!pl(S,a.by))no=[...no,a.j].slice(-20);
+ if(ok){bewaar();teken()}if(ok||a.t=='join')pub()}
+function vanHost(d){if(!d){S=null;fout='De lobby is gesloten.';LS.del('sessie');N&&N.end();N=null;return home()}
+ laatst=Date.now();on=d.on;no=d.no;tEnd=Date.now()+d.left;const nieuwS=!S||S.n!=d.S.n;S=d.S;
+ if(pl(S,me)){if(wil){wil=null;fout='';bewaar()}if(nieuwS)teken();else kop()}
+ else if(wil){if(no.includes(wil.j)){fout='Deze naam is al bezet. Kies een andere naam.';wil=null;meedoen()}}
+ else{LS.del('sessie');meedoen()}}
+async function start(c,h){code=c;host=h;if(N)N.end();N=await net(c,h,h?vanSpeler:vanHost,s=>{const was=aan;aan=s;kop();if(s&&!was){if(h)pub();else{if(wil){joinT=Date.now();N&&N.send({t:'join',by:me,...wil})}else N&&N.send({t:'hi',by:me,v:1})}}})}
+setInterval(()=>{const nu=Date.now();if(host&&S&&N){if(nu-hbT>9000){const o=on.length;pub();if(o!=on.length&&S.ph=='lobby')teken()}
+  const g=S.G.team;if(g&&S.ph=='team'&&(g.st=='word'||g.st=='tower')&&nu>=g.tm)doe({t:'tijd'})}
+ else if(N&&S&&aan&&nu-(N.hi||0)>11000){N.hi=nu;if(pl(S,me))N.send({t:'hi',by:me});kop()}
+ if(!host&&N&&!S&&!wil&&aan&&nu-joinT>3000){joinT=nu;N.send({t:'hi',by:me,v:1})}
+ if(!host&&N&&wil&&aan&&nu-joinT>2500){joinT=nu;N.send({t:'join',by:me,...wil})}
+ const c=$('#clock');if(c&&S&&S.G.team){const l=Math.max(0,Math.ceil(((host?S.G.team.tm:tEnd)-nu)/1000)),x=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(c.textContent!=x){if(c.textContent&&l<6&&l>0)beep(990,.08);c.textContent=x}}},250);
+/* ---------- schermen buiten het spel ---------- */
+const btn=(t,a,c='',x='')=>`<button class="b ${c}" ${x} data-a='${esc(JSON.stringify(a))}'>${t}</button>`;
+const lok=(t,f,c='')=>`<button class="b ${c}" data-f="${f}">${t}</button>`;
+const card=(i,t,d='',c='f')=>`<div class="card ${c}"><div class="ic">${i}</div><div class="big">${t}</div><div>${d}</div></div>`;
+const err=()=>fout?`<div class="err" role="alert">${fout}</div>`:'';
+function toon(h){const i=document.activeElement&&document.activeElement.id,v={};document.querySelectorAll('#m input').forEach(e=>v[e.id]=e.type=='checkbox'?e.checked:e.value);const y=$('#m').scrollTop,k=S?S.ph:'';$('#m').innerHTML=h;
+ for(const j in v){const e=document.getElementById(j);if(e)e.type=='checkbox'?e.checked=v[j]:e.value=v[j]}if(i&&v[i]!=null&&document.getElementById(i))document.getElementById(i).focus();$('#m').scrollTop=toon.k==k?y:0;toon.k=k}
+function home(){host=false;$('#n').innerHTML='';$('#h').hidden=true;toon(`<div class="ic" style="text-align:center">🎄🎁</div><h1>Het grote kerstspel</h1><p class="s">Iedereen speelt mee op zijn eigen telefoon.</p>${err()}
+ ${lok('🙋 Meedoen met een code','meedoen','g')}${lok('⭐ Ik ben de spelleider','leider')}<a href="kaarten.html">Alleen kaarten trekken, zonder lobby</a>`)}
+function meedoen(){$('#n').innerHTML='';$('#h').hidden=true;toon(`<h1>Meedoen</h1>${err()}<input type="text" id="code" maxlength="5" placeholder="Code (5 letters)" autocomplete="off" autocapitalize="characters" aria-label="Code" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"><input type="text" id="naam" maxlength="16" placeholder="Je voornaam" autocomplete="off" aria-label="Je voornaam" style="text-align:center"><label class="k"><input type="checkbox" id="kid"> Ik ben een kind 🧒</label>${lok('Doe mee!','join','g')}${lok('Terug','home','o')}`);
+ if(!$('#code').value)$('#code').value=code||'';if(!$('#naam').value)$('#naam').value=LS.get('naam')||''}
+function leider(){toon(`<h1>Jij bent de spelleider</h1><p class="s">Jij start de spellen en leest het verhaal voor. Je speelt zelf ook mee.</p>${err()}<input type="text" id="naam" maxlength="16" placeholder="Je voornaam" autocomplete="off" aria-label="Je voornaam" style="text-align:center">${lok('Maak de lobby','maak','g')}${lok('Terug','home','o')}`);if(!$('#naam').value)$('#naam').value=LS.get('naam')||''}
+const F={home:()=>{fout='';home()},meedoen:()=>{fout='';meedoen()},leider:()=>{fout='';leider()},
+ join:async()=>{const c=$('#code').value.toUpperCase().replace(/[^A-Z]/g,''),name=$('#naam').value.trim(),kid=$('#kid').checked;fout='';if(c.length!=5||[...c].some(x=>!LET.includes(x))){fout='De code heeft 5 letters. Kijk nog eens goed.';return meedoen()}if(!name){fout='Vul je naam in.';return meedoen()}
+  LS.set('naam',name);wil={name,kid,j:Math.random()};S=null;toon('<p class="s">Verbinden…</p>');joinT=Date.now();const j=joinT;await start(c,false);setTimeout(()=>{if(wil&&j==joinT0){fout='Geen lobby gevonden. Klopt de code? En heeft de spelleider het spel open?';wil=null;N&&N.end();N=null;meedoen()}},12000);joinT0=j},
+ maak:async()=>{const name=$('#naam').value.trim();if(!name){fout='Vul je naam in.';return leider()}LS.set('naam',name);fout='';toon('<p class="s">Lobby maken…</p>');const s=await kiesServer();if(s<0){fout='Geen verbinding. Heb je internet?';return leider()}
+  code=maakCode(s);S=nieuw(code,me,name.slice(0,16));host=true;seen={};no=[];bewaar();await start(code,true);teken()},
+ deel:async()=>{const u=link();try{await navigator.share({title:'Kerstspel',text:'Doe mee met het kerstspel! Code: '+code,url:u})}catch(e){if(e.name!='AbortError')try{await navigator.clipboard.writeText(u);alert('De link is gekopieerd.')}catch(_){prompt('Kopieer de link:',u)}}},
+ add:()=>{const v=$('#add').value.trim();if(v){$('#add').value='';doe({t:'add',name:v,kid:0})}},
+ sluit:()=>{if(confirm('Lobby sluiten? Dan stopt het spel voor iedereen.')){N&&N.wis();N=null;S=null;LS.del('sessie');LS.del('stand');fout='';home()}},
+ weg:()=>{if(confirm('Wil je dit scherm verlaten? Met dezelfde code en naam kun je weer meedoen.')){N&&N.end();N=null;S=null;wil=null;LS.del('sessie');fout='';home()}},
+ voor:()=>{voor=S.n;teken()},opnieuw:()=>{if(confirm('Dit spel opnieuw beginnen?'))doe({t:'go',ph:S.ph,re:1})},
+ zstart:()=>{zegt={i:0,z:shuf([1,1,1,1,1,1,0,0,0,0]),d:shuf([...DOE.keys()])};teken()},znext:()=>{if(++zegt.i>10)zegt=null;teken()},zstop:()=>{zegt=null;teken()},
+ twee:()=>{if(sel.length==2)doe({t:'two',a:sel[0],b:sel[1]})}};
+let joinT0=0;const link=()=>location.origin+location.pathname+'#'+code;
+/* ---------- kop en menu ---------- */
+function kop(){const h=$('#h');if(!S||!pl(S,me)){h.hidden=true;return}h.hidden=false;const stil=!host&&laatst&&Date.now()-laatst>25000;h.innerHTML=`<span><i class="dot ${aan&&!stil?'on':''}"></i>${!aan?'Verbinden…':stil?'Wacht op de spelleider…':esc(nm(S,me))}</span><b>${code}</b>${host?`<span>👥 ${S.P.length}</span>`:'<button class="mini" data-f="weg" style="min-height:34px;padding:4px 10px">Stop</button>'}`}
+const TAB=[['lobby','👥','Lobby'],['story','📖','Verhaal'],['duel','⚔️','Duel'],['dice','🎲','Dobbel'],['team','🏆','Teams'],['end','🎁','Einde']];
+/* ---------- spelschermen ---------- */
+const E=(id)=>id==me?'Jij':esc(nm(S,id));
+const lead=x=>host?x:'';const wacht=t=>`<p class="s">${t}</p>`;
+const mag=who=>who==me?1:host?(!(pl(S,who)||{}).tel||voor==S.n?1:2):0; // 2 = spelleider mag het overnemen
+const over=who=>lok(`Kies voor ${esc(nm(S,who))}`,'voor','o');
+const kies=(op,t='one')=>`<div class="gr">${op.map(i=>btn(E(i)=='Jij'?'Jezelf':E(i),{t,id:i})).join('')}</div>`;
+const V={
+lobby(){const lijst=S.P.map(p=>`<div class="row"><span><i class="dot ${p.tel?(isOn(p.id)?'on':''):'on'}" ${p.tel?'':'style="background:#f0cd7a"'}></i>${esc(p.name)}${p.id==S.host?' ⭐':''}${p.kid&&!host?' 🧒':''}${p.tel?'':' <small>(zonder telefoon)</small>'}</span>${lead(`<button class="mini ${p.kid?'on':''}" aria-label="Kind" data-a='${esc(JSON.stringify({t:'kid',id:p.id}))}'>🧒</button>${p.id==me?'':`<button class="mini" aria-label="Verwijder" data-kick="${p.id}">✕</button>`}`)}</div>`).join('');
+ if(!host)return card('🎉','Je doet mee!','Wacht tot de spelleider begint. Laat dit scherm open.','')+`<div class="li"><b>Wie doen er mee? (${S.P.length})</b>${lijst}</div>`;
+ const q=qrcode(0,'M');q.addData(link());q.make();
+ return `<div class="card"><div>Scan de code met je camera</div><div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><div class="code">${code}</div></div>${lok('📲 Stuur de link','deel','g')}<div class="li"><b>Spelers (${S.P.length})</b>${lijst}<div class="row"><input type="text" id="add" maxlength="16" placeholder="Naam zonder telefoon" aria-label="Speler zonder telefoon"><button class="mini" data-f="add">Voeg toe</button></div><small>Tik op 🧒 bij de kinderen. Dan krijgt elk team een kind. Voor spelers zonder telefoon tik jij.</small></div><p class="s">Is iedereen er? Kies hieronder een spel.</p>${lok('Lobby sluiten','sluit','o')}`},
+story(){const g=S.G.story;if(host){let i=0;return `<h1>De Kerstman is de weg kwijt!</h1><p class="s">Lees voor. Tik op een gekleurd woord als je het roept. Dan springt het op alle telefoons.</p><div class="st">${VERHAAL.map(p=>'<p>'+esc(p).replace(/LINKS|RECHTS|KERSTMAN|RENDIER/g,w=>`<button class="w ${w} ${i<g.k?'d':i==g.k?'nx':''}" data-a='${esc(JSON.stringify({t:'sig',w,i}))}'>${w+(i++,'')}</button>`)+'</p>').join('')}</div><p class="s">Klaar? Ga naar ⚔️ Duel.</p>`}
+ const X={LINKS:['⬅️','Geef je cadeau één plek naar links.'],RECHTS:['➡️','Geef je cadeau één plek naar rechts.'],KERSTMAN:['🎅','Wissel van stoel met je buur. Neem je cadeau mee.'],RENDIER:['🦌','Geef je cadeau twee plekken naar links.']},w=g.w;
+ if(w&&X[w]&&Date.now()<sigT)return `<div class="card f sig ${w}"><div class="ic">${X[w][0]}</div><div class="big">${w}!</div><div style="font-size:25px;font-weight:700">${X[w][1]}</div></div>`;
+ return `<h1>Spel 1: Het verhaal</h1>`+card('👂','Luister goed!','Houd je cadeau vast. Roept de spelleider een speelwoord? Dan zie je hier wat je moet doen.')},
+duel(){const g=S.G.duel,mi=g.M.findIndex(m=>m.p.includes(me)),bezig=g.M.filter(m=>m.c==null).length;let h=`<h1>De Duelronde · ${g.r} van 3</h1>`;
+ const res=m=>m.c=='houd'?`${E(m.w)} ${m.w==me?'houdt':'houdt'} het eigen cadeau.`:`${E(m.w)} en ${E(m.c)} ruilen!`;
+ const knop=(m,i)=>m.w==null?`<b>Wie heeft gewonnen?</b><div class="gr">${m.p.map(x=>btn('🏆 '+E(x),{t:'win',m:i,id:x},'g')).join('')}</div>${btn('Ander duel',{t:'ander',m:i},'o')}`:m.c==null?`<b>${E(m.w)} ${m.w==me?'hebt':'heeft'} gewonnen! Ruilen of houden?</b><div class="gr">${m.p.filter(x=>x!=m.w).map(x=>btn('🔁 Ruil met '+E(x),{t:'kies',m:i,id:x},'g')).join('')}${btn('✋ Houden',{t:'kies',m:i,id:'houd'})}</div>${btn('Foutje? Terug',{t:'fout',m:i},'o')}`:'';
+ if(mi>=0){const m=g.M[mi],d=DUEL[m.d];
+  if(zegt&&m.d==2&&m.w==null&&m.p[0]==me){const i=zegt.i;if(i==10)return h+card('🏁','Tien opdrachten!','Alles goed gedaan? Dan wint de ander.')+lok('Terug naar het duel','zstop','g');const t=DOE[zegt.d[i]],k=zegt.z[i];return h+`<div class="card f"><div>Opdracht ${i+1} van 10. Lees precies voor:</div><div class="big">${k?'“Kerstman zegt: '+t[0].toLowerCase()+t.slice(1)+'!”':'“'+t+'!”'}</div><b style="color:${k?'#14532d':'#b3261e'}">${k?'✅ Wel doen':'⛔ Niet doen!'}</b></div>`+lok('Volgende opdracht','znext','g')+lok('Iemand deed het fout','zstop','o')}
+  h+=`<p class="s"><b>${m.p.map(E).join(' tegen ')}</b></p>`;
+  if(m.c!=null)h+=card(m.c=='houd'?'✋':'🔁',res(m),'Wacht op de andere duels.','');
+  else if(m.w==null)h+=card(d[0],d[1],d[2]+(m.d==2?`<br><b>${E(m.p[0])} ${m.p[0]==me?'bent':'is'} de Kerstman.</b>`:'')+(m.p.length==3?'<br><b>Jullie spelen met drie.</b>':''),'')+(m.d==2&&m.p[0]==me?lok('🎅 Start de opdrachten','zstart'):'')+knop(m,mi);
+  else if(m.w==me||host)h+=card('🏆',m.w==me?'Jij hebt gewonnen!':esc(nm(S,m.w))+' wint!','','')+(mag(m.w)==2?wacht(E(m.w)+' kiest op de eigen telefoon.')+over(m.w):knop(m,mi));
+  else h+=card('🏆',E(m.w)+' wint!',E(m.w)+' kiest nu: ruilen of houden.','')+btn('Foutje? Terug',{t:'fout',m:mi},'o')}
+ else h+=card('⏳','Even wachten','Je doet mee vanaf de volgende ronde.','');
+ return h+lead(`<div class="li"><b>Andere duels</b>${g.M.map((m,i)=>i==mi?'':`<div style="border-top:1px solid #ffffff40;padding-top:8px;display:flex;flex-direction:column;gap:8px"><span>${m.p.map(E).join(' – ')}: ${DUEL[m.d][0]} ${m.c!=null?'✅ '+res(m):DUEL[m.d][1]+(m.w!=null?' · 🏆 '+E(m.w):'')}</span>${m.c==null&&(m.p.every(x=>!pl(S,x).tel)||voor==S.n)?knop(m,i):''}</div>`).join('')}${bezig&&voor!=S.n?lok('Iets voor een ander invullen','voor','o'):''}</div>${g.r<3?btn(bezig?`Volgende ronde (nog ${bezig} bezig)`:'Volgende ronde ➜',{t:'next'},bezig?'o':'g'):'<p class="s">Dit was de laatste ronde.</p>'}${lok('Opnieuw beginnen','opnieuw','o')}`)},
+dice(){const g=S.G.dice,s=g.step,i=g.o.indexOf(me),L=g.o.length;let h=`<h1>Dobbelsteen en kaarten</h1>`;
+ if(s.k=='sit')return h+card('🪑','Zoek je plek',i<0?'':`Links van jou zit <b>${E(g.o[(i+1)%L])}</b>.<br>Rechts van jou zit <b>${E(g.o[(i+L-1)%L])}</b>.`,'')+lead(`<div class="li"><b>Zo zit de kring, steeds naar links:</b><span>${g.o.map(E).join(' → ')}</span></div>${btn('Iedereen zit. Begin!',{t:'begin'},'g')}`);
+ const slot=g.o.filter(x=>g.sw[g.gift[x]]>2),ijs=g.o.filter(x=>g.sw[g.gift[x]]<3&&g.fz[g.gift[x]]>g.tc);
+ const info=`<div class="li">${i>=0?`<span>🎁 Jouw cadeau: ${slot.includes(me)?'<b>op slot 🔒</b>':ijs.includes(me)?'<b>bevroren 🧊</b>':`${g.sw[g.gift[me]]} van de 3 keer geruild`}</span>`:'<span>Je doet mee vanaf de volgende ronde.</span>'}${slot.length?`<span>🔒 Op slot: ${slot.map(E).join(', ')}</span>`:''}${ijs.length?`<span>🧊 Bevroren: ${ijs.map(E).join(', ')}</span>`:''}</div>`;
+ if(s.k=='done')return h+card('🏁','Ronde klaar!',g.log||'Iedereen is geweest.','')+lead((vrijen(g).length>1?btn('Nog een ronde',{t:'nog'},'g'):'')+'<p class="s">Genoeg? Ga naar 🏆 Teams.</p>'+lok('Opnieuw beginnen','opnieuw','o'))+info;
+ const c=g.card&&ACTIE[g.card],w=s.who,m=mag(w);
+ h+=`<p class="s"><b>${w==me?'👉 Jij bent aan de beurt!':'Aan de beurt: '+E(w)}</b></p>`;
+ h+=c?card(c[0],c[1],c[2]+(g.log?`<br><b>${esc(g.log)}</b>`:''),''):g.roll?`<div class="card"><div style="font-size:84px;line-height:1;color:#d6283a">${'⚀⚁⚂⚃⚄⚅'[g.roll-1]}\uFE0E</div><div class="big">${g.roll}</div><div>${DOB[g.roll]}${g.log?`<br><b>${esc(g.log)}</b>`:''}</div></div>`:card('🎲',w==me?'Gooi maar!':E(w)+' gooit','','');
+ let k='';if(s.k=='roll')k=btn('🎲 Gooi!',{t:'roll'},'g');if(s.k=='draw')k=btn('🃏 Trek een kaart',{t:'draw'},'g');if(s.k=='next')k=btn(g.again?'🎲 Klaar, gooi nog een keer':'✅ Klaar, volgende',{t:'next'},'g');
+ if(s.k=='joker')k='<div class="gr">'+[[1,'Ruil met links'],[2,'Ruil met rechts'],[3,'Ruil met iemand'],[5,'Kies twee anderen']].map(([r,t])=>btn(t,{t:'joker',r})).join('')+'</div>';
+ if(s.k=='one')k=`<p class="s"><b>${esc(s.t)}</b></p>`+kies(s.op)+(s.elf?btn('Nee, ik ruil niet',{t:'nee'},'o'):'');
+ if(s.k=='two')k=`<p class="s"><b>${esc(s.t)}</b></p><div class="gr">${s.op.map(x=>`<button class="b ${sel.includes(x)?'sel':''}" data-sel="${x}">${sel.includes(x)?'✓ ':''}${E(x)=='Jij'?'Jezelf':E(x)}</button>`).join('')}</div><button class="b g" data-f="twee" ${sel.length==2?'':'disabled'}>Laat ze ruilen</button>`;
+ return h+(m==1?k:m==2?over(w):'')+info+lead(btn('Beurt overslaan',{t:'skip'},'o'))},
+team(){const g=S.G.team,T=g.T,mt=T.findIndex(t=>t.includes(me)),tn=k=>TEAM[k][0]+' '+TEAM[k][1],st=g.st;
+ const bord=(p)=>`<div class="li">${T.map((t,k)=>`<div class="row"><span>${tn(k)}${k==mt?' (jij)':''}</span><b>${p?g.pts[k]+' punten · ':''}${'🏆'.repeat(g.wins[k])||'–'}</b></div>`).join('')}</div>`;
+ let h=`<h1>De Teamstrijd${g.r<4?' · ronde '+g.r:''}</h1>`;const verder=(t='Verder ➜')=>lead(btn(t,{t:'verder'},'g'));
+ if(st=='teams')return h+(mt>=0?card(TEAM[mt][0],TEAM[mt][1],'Dit is jouw team. Ga bij elkaar zitten!',''):'')+`<div class="li">${T.map((t,k)=>`<span><b>${tn(k)}</b><br>${t.map(E).join(', ')}</span>`).join('')}</div>`+lead(btn('🔀 Andere teams',{t:'husselen'},'o'))+verder('Start ronde 1');
+ if(st=='wready'||st=='word'){const m=mag(g.who),ik=g.who==me,t=tn(g.tt);
+  if(st=='wready')return h+card('🎭',ik?'Jij beeldt uit!':E(g.who)+' beeldt uit',`${t} raadt. Je krijgt 60 seconden. Niet praten!`,'')+(m==1?btn('Start 60 seconden',{t:'start'},'g')+btn('Iemand anders',{t:'ander'},'o'):m==2?over(g.who):'')+bord(1);
+  const k=m==1&&(ik||!pl(S,g.who).tel||voor);return h+`<div class="card f"><div class="clock" id="clock"></div>${ik||(host&&m==1)?`<div class="big" style="font-size:38px">${WOORD[g.w]}</div>${ik?'':`<div>Laat dit woord alleen aan ${E(g.who)} zien.</div>`}`:`<div class="big">${mt==g.tt?'Raad wat '+E(g.who)+' uitbeeldt!':t+' raadt'}</div>`}<b>Goed: ${g.pts[g.tt]}</b></div>`+(k?btn('✅ Geraden',{t:'goed',w:g.w},'g')+btn('Overslaan',{t:'over',w:g.w},'o'):'')}
+ if(st=='wdone')return h+card('⏰','Tijd is om!',`${tn(g.tt)}: <b>${g.pts[g.tt]} goed</b>`,'')+bord(1)+verder(g.tt+1<T.length?'Volgend team':'Wie heeft gewonnen?');
+ if(st=='song'){const b=g.buzz,bt=b?T.findIndex(t=>t.includes(b)):-1;
+  if(host)return h+card('🎵',LIED[g.song],b?`<b>🔔 ${E(b)} (${tn(bt)}) drukte als eerste!</b>`:'Alleen jij ziet dit. Speel vijf seconden van dit lied.','')+(b?btn('✅ Goed! Punt voor '+TEAM[bt][1],{t:'punt',k:bt},'g')+btn('❌ Fout',{t:'mis'},'r'):'')+btn('Ander lied',{t:'lied'},'o')+bord(1)+`<p class="s">Eerste team met 5 punten wint. Zonder knop een punt geven:</p><div class="gr">${T.map((t,k)=>btn(TEAM[k][0]+' +1',{t:'punt',k},'o')).join('')}</div>`;
+  return h+card(b?'🔔':'🎵',b?`${E(b)} was eerst!`:'Luister…',b?'Zeg hardop welk lied het is.':g.uit.includes(mt)?'Jullie zaten fout. Een ander team mag nu.':'Weet je het? Druk snel!','')+(mt>=0?`<button class="b r" style="min-height:130px;font-size:32px" ${b||g.uit.includes(mt)?'disabled':''} data-a='${esc(JSON.stringify({t:'buzz',song:g.song}))}'>🔔 IK WEET HET!</button>`:'')+bord(1)}
+ if(st=='tready')return h+card('🎄','Kerstboomtoren','Pak 20 bekertjes en inpakpapier. Bouw in 3 minuten de hoogste boom. Hij moet los staan!','')+verder('Start 3 minuten');
+ if(st=='tower')return h+`<div class="card f"><div class="ic">🎄</div><div class="big">Bouwen maar!</div><div class="clock" id="clock" style="font-size:80px"></div></div>`+verder('Eerder stoppen');
+ if(st=='choose')return h+card('📏','Wie heeft gewonnen?',g.r==3?'Handen los! Meet de torens.':g.pts?'Gelijkspel! De spelleider beslist, bijvoorbeeld met steen, papier, schaar.':'','')+lead(`<div class="gr">${g.op.map(k=>btn(tn(k),{t:'team',k})).join('')}</div>`);
+ const ruils=g.done&&g.done.length?`<div class="li"><b>Deze mensen ruilen:</b>${g.done.map(([a,b])=>`<span ${a==me||b==me?'style="color:#f6d98c;font-weight:800"':''}>🔁 ${E(a)} en ${E(b)}</span>`).join('')}</div>`:'';
+ if(st=='pick'){const w=g.q[0],m=mag(w);return h+card('🏆',tn(g.win)+' wint!',w==me?'<b>Jij mag kiezen: met wie ruil je?</b>':`${E(w)} kiest met wie er geruild wordt.`,'')+(m==1?kies(g.vrij,'pick')+btn('✋ Ik houd mijn cadeau',{t:'pick',id:'houd'},'o'):m==2?over(w):'')+ruils}
+ if(st=='picked')return h+card('🔁','Nu ruilen!',ruils?'Zoek elkaar op en ruil jullie cadeaus.':'Niemand wilde ruilen.','')+ruils+verder(g.r<3?'Start ronde '+(g.r+1):'Klaar');
+ return h+card('🎊','De Teamstrijd is klaar!','Tijd om de cadeaus open te maken.','')+bord(0)+lead('<p class="s">Ga naar 🎁 Einde.</p>'+lok('Opnieuw beginnen','opnieuw','o'))},
+end(){const g=S.G.end;let h='<h1>Cadeaus openmaken</h1>';const J=(id,v)=>`data-a='${esc(JSON.stringify({t:'own',id,v}))}'`;
+ if(!g.res){const v=g.own[me];return h+card('🎁','Heb je je eigen cadeau?','Kijk naar de naam op de achterkant. Nog niet openmaken!','')+`<div class="gr">${btn((v===1?'✓ ':'')+'Ja, het is van mij',{t:'own',v:1},v===1?'sel':'')}${btn((v===0?'✓ ':'')+'Nee',{t:'own',v:0},v===0?'sel':'')}</div>`+lead(`<div class="li"><b>Antwoorden (${Object.keys(g.own).length} van ${S.P.length})</b>${S.P.filter(p=>p.id!=me).map(p=>`<div class="row"><span>${esc(p.name)}${g.own[p.id]==null?' …':''}</span><button class="mini ${g.own[p.id]===1?'on':''}" ${J(p.id,1)}>Eigen</button><button class="mini ${g.own[p.id]===0?'on':''}" ${J(p.id,0)}>Nee</button></div>`).join('')}</div>${btn('Regel de laatste ruil',{t:'regel'},'g')}`)}
+ const geef=g.res.find(r=>r[0]==me);
+ if(g.i<0)return h+(g.res.length?card('🔁',geef?'Geef je cadeau aan '+E(geef[1]):'Laatste ruil',geef?'Dan heeft niemand zijn eigen cadeau.':'Jij hoeft niets te doen.','')+`<div class="li">${g.res.map(([a,b])=>`<span>🎁 ${E(a)} → ${E(b)}</span>`).join('')}</div>`:card('🎉','Niemand heeft zijn eigen cadeau!','Er hoeft niet meer geruild te worden.',''))+lead(btn('Start met uitpakken',{t:'uit'},'g'));
+ if(g.i<g.o.length){const w=g.o[g.i];return h+card('🎁',w==me?'Jij mag uitpakken!':E(w)+' pakt uit!',`${g.i+1} van ${g.o.length}`)+(w==me||host?btn('Volgende ➜',{t:'uit'},'g'):'')}
+ return h+card('🎄','Fijne kerst allemaal!','Bedankt voor het meespelen. Proost! 🥂')+lead(lok('Opnieuw beginnen','opnieuw','o'))}};
+let sigT=0,sigC=null;
+function beurtVan(){const g=S.G[S.ph];if(!g)return'';if(S.ph=='dice')return g.step.who==me&&g.step.k!='next'?'d'+g.i+g.step.k+g.roll:'';if(S.ph=='team'){if((g.st=='wready')&&g.who==me)return'w'+g.tt;if(g.st=='pick'&&g.q[0]==me)return'p'+g.r}if(S.ph=='duel'){const m=g.M.findIndex(m=>m.p.includes(me));return m<0?'':g.r+(g.M[m].w==me?'w':'')}if(S.ph=='end'&&g.res&&g.o[g.i]==me)return'u';return''}
+function teken(){if(!S||!pl(S,me))return;if(pn!=S.n){pn=S.n;sel=[]}
+ const st=S.G.story;if(S.ph=='story'&&st){if(sigC!==null&&st.c&&st.c!=sigC){sigT=Date.now()+9000;if(!host){const f={LINKS:440,RECHTS:660,KERSTMAN:880,RENDIER:550}[st.w];beep(f,.25);beep(f*1.25,.3,.2);tril([250,80,250])}setTimeout(()=>{if(S&&S.ph=='story'&&!host)teken()},9100)}sigC=st.c||0}
+ const b=beurtVan();if(b&&b!=mijn&&!host){beep(700,.15);beep(930,.2,.15);tril([120,60,120])}mijn=b;
+ if(S.ph!='duel')zegt=null;kop();toon(V[S.ph]());
+ $('#n').innerHTML=host?TAB.map(([k,i,t])=>`<button class="${S.ph==k?'on':''}" ${k!='lobby'&&S.P.length<MIN[k]?'disabled':''} data-go="${k}"><span>${i}</span>${t}</button>`).join(''):''}
+let vast=0;document.addEventListener('click',e=>{awake();const b=e.target.closest('button');if(!b||b.disabled)return;if(!ac)beep(1,.01);const d=b.dataset;
+ if(d.f)return F[d.f]();if(d.go)return doe({t:'go',ph:d.go});if(d.sel){sel=sel.includes(d.sel)?sel.filter(x=>x!=d.sel):[...sel,d.sel].slice(-2);return teken()}
+ if(d.kick){if(confirm(`${nm(S,d.kick)} verwijderen? De spellen beginnen dan opnieuw.`))doe({t:'kick',id:d.kick});return}
+ if(d.a){if(!host){if(Date.now()-vast<250)return;vast=Date.now()}doe(JSON.parse(d.a))}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('input')){const f={add:'add'}[e.target.id];if(f)F[f]();else document.querySelector('#m .b.g').click()}});
+/* ---------- begin ---------- */
+(async()=>{const h=location.hash.slice(1).toUpperCase(),s=LS.get('sessie'),vers=s&&Date.now()-s.t<432e5;
+ if(vers&&s.host&&LS.get('stand')&&(!h||h==s.code)){S=LS.get('stand');host=true;code=s.code;const nu=Date.now();S.P.forEach(p=>seen[p.id]=nu);teken();return start(code,true)}
+ if(vers&&!s.host&&(!h||h==s.code)){code=s.code;toon('<p class="s">Weer verbinden…</p><button class="b o" data-f="weg">Stoppen</button>');return start(code,false)}
+ if(/^[A-Z]{5}$/.test(h)){code=h;return meedoen()}home()})();
+</script></body></html>
