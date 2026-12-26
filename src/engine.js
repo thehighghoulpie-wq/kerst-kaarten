@@ -47,7 +47,7 @@ function kaart(S,g){const K=Object.keys(ACTIE);let b=g.bag.length?g.bag:shuf(K),
  if(c=='spiegel')return stap(g,'two',me,{op:vrijen(g,g.last),t:'Welke twee anderen ruilen?'});
  if(c=='vries')return stap(g,'one',me,{op:vrijen(g),t:'Welk cadeau wordt bevroren?'});
  if(c=='joker')return stap(g,'joker',me);
- if(c=='terug'){const [x,y]=g.last;for(const i of [x,y])g.sw[g.gift[i]]=Math.max(0,g.sw[g.gift[i]]-1);[g.gift[x],g.gift[y]]=[g.gift[y],g.gift[x]];g.last=null;g.log=`${nm(S,x)} en ${nm(S,y)} ruilen weer terug.`;return klaar(g)}
+ if(c=='terug'){const [x,y]=g.last;for(const i of [x,y])g.sw[g.gift[i]]=Math.max(0,g.sw[g.gift[i]]-1);[g.gift[x],g.gift[y]]=[g.gift[y],g.gift[x]];g.last=null;g.weer=[x,y];g.log=`${nm(S,x)} en ${nm(S,y)} ruilen weer terug.`;return klaar(g)}
  if(c=='sneeuw'){const v=vrijen(g),old=v.map(i=>g.gift[i]);v.forEach((x,k)=>g.gift[v[(k+1)%v.length]]=old[k]);g.last=null;g.log='Iedereen geeft zijn cadeau naar links. Sla cadeaus op slot over.';return klaar(g)}
  stap(g,'one',me,{op:a,t:c=='elf'?'Wie is je hulpje?':'Met wie ruil je?'})}
 function beurt(S,g){g.i++;g.tc++;g.roll=0;g.card=null;g.log='';
