@@ -9,6 +9,9 @@ const WOORD=['Sneeuwman','Kerstsok','Maretak','Slee','Rendier','Zuurstok','Kerst
 const LIED=['Jingle Bells','Stille nacht','O denneboom','Feliz Navidad','Last Christmas','All I Want for Christmas Is You','Rudolph the Red-Nosed Reindeer','Let It Snow','Driving Home for Christmas','White Christmas','We Wish You a Merry Christmas','Wonderful Christmastime','Do They Know It’s Christmas?'];
 const TEAM=[['🦌','Team Rendier'],['🧝','Team Elf'],['⛄','Team Sneeuwpop']];
 const MIN={story:2,duel:2,dice:3,team:4,end:2};
+// Welke cadeaus ruilen we? 5, 10 of 15 euro, 0 = alle cadeaus. Hier pas je de waarde per spel en ronde aan.
+const PLAN={story:()=>5,duel:g=>[5,10,15][g.r-1],dice:()=>15,team:g=>[5,10,0][g.r-1]};
+const val=S=>{const g=S.G[S.ph],f=PLAN[S.ph];if(!g||!f||S.een)return null;const v=g.v!=null?g.v:f(g);return v==null?null:v};
 const nieuw=(code,id,name)=>({code,n:1,ph:'lobby',host:id,P:[{id,name,tel:1}],G:{},bag:{}});
 const pl=(S,id)=>S.P.find(p=>p.id===id),nm=(S,id)=>(pl(S,id)||{}).name||'?';
 function trek(S,k,len){let b=S.bag[k];if(!b||!b.length)b=shuf([...Array(len).keys()]);const i=b.pop();S.bag[k]=b;return i}
@@ -17,7 +20,7 @@ function paren(S,g){const met=new Set(g.met),key=(a,b)=>[a,b].sort().join();let 
  for(let t=0;t<200&&bs;t++){const o=shuf(S.P.map(p=>p.id)),M=[];while(o.length>3||o.length==2)M.push(o.splice(0,2));if(o.length)M.push(o);
   let s=0;for(const m of M)for(let i=0;i<m.length;i++)for(let j=0;j<i;j++)s+=met.has(key(m[i],m[j]));if(s<bs)bs=s,best=M}
  for(const m of best)for(let i=0;i<m.length;i++)for(let j=0;j<i;j++)g.met.push(key(m[i],m[j]));
- g.r++;g.M=best.map(p=>({p:[...p].sort((a,b)=>(pl(S,b).tel||0)-(pl(S,a).tel||0)),d:trek(S,'duel',6),w:null,c:null}))}
+ delete g.v;g.r++;g.M=best.map(p=>({p:[...p].sort((a,b)=>(pl(S,b).tel||0)-(pl(S,a).tel||0)),d:trek(S,'duel',6),w:null,c:null}))}
 /* ---- dobbelsteen ---- */
 const vrij=(g,id)=>{const c=g.gift[id];return g.sw[c]<3&&!(g.fz[c]>g.tc)};
 const vrijen=(g,not=[])=>g.o.filter(i=>!not.includes(i)&&vrij(g,i));
@@ -72,6 +75,10 @@ function act(S,a,now=Date.now()){const by=a.by,host=by===S.host,ph=S.ph,g=S.G[ph
   if(a.t=='add'){const name=String(a.name||'').trim().slice(0,16);if(!name||S.P.some(q=>q.name.toLowerCase()==name.toLowerCase()))return false;S.P.push({id:'x'+Math.random().toString(36).slice(2,9),name,tel:0,kid:a.kid?1:0});return ok()}
   if(a.t=='kick'&&a.id!=S.host&&pl(S,a.id)){S.P=S.P.filter(p=>p.id!=a.id);S.G={};S.ph='lobby';return ok()}
   if(a.t=='kid'){const p=pl(S,a.id);if(!p)return false;p.kid=p.kid?0:1;return ok()}
+  if(a.t=='een'){S.een=S.een?0:1;delete S.G.end;return ok()}
+  if(a.t=='val'&&[0,5,10,15].includes(a.v)&&val(S)!=null&&val(S)!==a.v){
+   if(ph=='dice'){if(!['sit','done'].includes(g.step.k))return false;g.sw=g.sw.map(()=>0);g.fz=g.fz.map(()=>0);g.last=null;g.log=''}
+   g.v=a.v;return ok()}
   if(a.t=='go'){if(a.ph!='lobby'){if(!START[a.ph]||S.P.length<MIN[a.ph])return false;if(!S.G[a.ph]||a.re)S.G[a.ph]=START[a.ph](S)}S.ph=a.ph;return ok()}}
  if(!g)return false;
  if(ph=='story'){if(a.t=='sig'&&host){g.k=(a.i|0)+1;g.w=a.w;g.c=(g.c||0)+1;return ok()}return false}
@@ -105,7 +112,7 @@ function act(S,a,now=Date.now()){const by=a.by,host=by===S.host,ph=S.ph,g=S.G[ph
   if(a.t=='verder'&&host){
    if(g.st=='teams'){g.st='wready';g.who=speler(S,g);return ok()}
    if(g.st=='wdone'){if(++g.tt<T.length){g.st='wready';g.who=speler(S,g)}else hoogste(S,g);return ok()}
-   if(g.st=='picked'){g.r++;g.pts=T.map(()=>0);if(g.r==2){g.st='song';g.song=trek(S,'lied',LIED.length);g.buzz=null;g.uit=[]}else if(g.r==3)g.st='tready';else g.st='klaar';return ok()}
+   if(g.st=='picked'){delete g.v;g.r++;g.pts=T.map(()=>0);if(g.r==2){g.st='song';g.song=trek(S,'lied',LIED.length);g.buzz=null;g.uit=[]}else if(g.r==3)g.st='tready';else g.st='klaar';return ok()}
    if(g.st=='tready'){g.st='tower';g.tm=now+180000;return ok()}
    if(g.st=='tower'){g.st='choose';g.op=T.map((_,i)=>i);return ok()}return false}
   if(a.t=='ander'&&g.st=='wready'&&(host||by==g.who)){g.who=speler(S,g);return ok()}
@@ -122,10 +129,10 @@ function act(S,a,now=Date.now()){const by=a.by,host=by===S.host,ph=S.ph,g=S.G[ph
   if(g.st=='pick'&&a.t=='pick'&&(host||by==g.q[0])&&(a.id=='houd'||g.vrij.includes(a.id))){const w=g.q.shift();if(a.id!='houd'){g.vrij=g.vrij.filter(i=>i!=a.id);g.done.push([w,a.id])}if(!g.q.length||!g.vrij.length)g.st='picked';return ok()}
   return false}
  if(ph=='end'){
-  if(a.t=='own'&&!g.res){const id=host&&a.id?a.id:by;if(!pl(S,id))return false;g.own[id]=a.v?1:0;return ok()}
-  if(a.t=='regel'&&host&&!g.res){const e=shuf(S.P.map(p=>p.id).filter(i=>g.own[i])),r=[];
-   if(e.length==1){const b=shuf(S.P.map(p=>p.id).filter(i=>i!=e[0]))[0];r.push([e[0],b],[b,e[0]])}else if(e.length>1)e.forEach((x,i)=>r.push([x,e[(i+1)%e.length]]));
+  if(a.t=='own'&&!g.res){const id=host&&a.id?a.id:by;if(!pl(S,id))return false;const W=S.een?[0]:[5,10,15];g.own[id]=Array.isArray(a.v)?W.filter(x=>a.v.includes(x)):a.v?W:[];return ok()}
+  if(a.t=='regel'&&host&&!g.res){const r=[];for(const v of S.een?[0]:[5,10,15]){const e=shuf(S.P.map(p=>p.id).filter(i=>[].concat(g.own[i]||[]).includes(v)));
+   if(e.length==1){const b=shuf(S.P.map(p=>p.id).filter(i=>i!=e[0]))[0];r.push([e[0],b,v],[b,e[0],v])}else if(e.length>1)e.forEach((x,i)=>r.push([x,e[(i+1)%e.length],v]))}
    g.res=r;g.o=shuf(S.P.map(p=>p.id));return ok()}
   if(a.t=='uit'&&g.res&&(host||by==g.o[g.i])&&g.i<g.o.length){g.i++;return ok()}return false}
  return false}
-if(typeof module!='undefined')module.exports={act,nieuw,ACTIE,vrijen,vrij,pl};
+if(typeof module!='undefined')module.exports={val,act,nieuw,ACTIE,vrijen,vrij,pl};

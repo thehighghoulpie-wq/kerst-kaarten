@@ -25,6 +25,8 @@ label.k{display:flex;gap:12px;align-items:center;justify-content:center;font-wei
 .code{font-size:52px;font-weight:800;letter-spacing:.16em;margin-right:-.16em;color:#8e1023;line-height:1}
 .qr svg{width:190px;height:190px;display:block}
 .st p{margin:0 0 14px;font-size:21px;line-height:1.55}.w{font:inherit;font-weight:800;color:#fff;border-radius:10px;padding:5px 12px;margin:2px 0}.w.d{opacity:.4}.w.nx{outline:4px solid #f0cd7a}
+.val{border-radius:16px;padding:9px 12px;text-align:center;font-weight:800;font-size:23px;border:3px solid #fff;color:#fff}.v5{background:#14753f}.v10{background:#1f4e8c}.v15{background:#8a5a00}.v0{background:#6b1f7a}
+.vk{display:flex;gap:8px;justify-content:center;align-items:center;font-size:15px}
 .LINKS{background:#14753f}.RECHTS{background:#c0203a}.KERSTMAN{background:#8a6414}.RENDIER{background:#1f4e8c}
 .sig{color:#fff;border-color:#fff}.sig .big{color:#fff;font-size:50px}.sig .ic{font-size:96px}
 nav{display:grid;grid-template-columns:repeat(6,1fr);background:#2b030b;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}nav:empty{display:none}
@@ -2412,6 +2414,9 @@ const WOORD=['Sneeuwman','Kerstsok','Maretak','Slee','Rendier','Zuurstok','Kerst
 const LIED=['Jingle Bells','Stille nacht','O denneboom','Feliz Navidad','Last Christmas','All I Want for Christmas Is You','Rudolph the Red-Nosed Reindeer','Let It Snow','Driving Home for Christmas','White Christmas','We Wish You a Merry Christmas','Wonderful Christmastime','Do They Know It’s Christmas?'];
 const TEAM=[['🦌','Team Rendier'],['🧝','Team Elf'],['⛄','Team Sneeuwpop']];
 const MIN={story:2,duel:2,dice:3,team:4,end:2};
+// Welke cadeaus ruilen we? 5, 10 of 15 euro, 0 = alle cadeaus. Hier pas je de waarde per spel en ronde aan.
+const PLAN={story:()=>5,duel:g=>[5,10,15][g.r-1],dice:()=>15,team:g=>[5,10,0][g.r-1]};
+const val=S=>{const g=S.G[S.ph],f=PLAN[S.ph];if(!g||!f||S.een)return null;const v=g.v!=null?g.v:f(g);return v==null?null:v};
 const nieuw=(code,id,name)=>({code,n:1,ph:'lobby',host:id,P:[{id,name,tel:1}],G:{},bag:{}});
 const pl=(S,id)=>S.P.find(p=>p.id===id),nm=(S,id)=>(pl(S,id)||{}).name||'?';
 function trek(S,k,len){let b=S.bag[k];if(!b||!b.length)b=shuf([...Array(len).keys()]);const i=b.pop();S.bag[k]=b;return i}
@@ -2420,7 +2425,7 @@ function paren(S,g){const met=new Set(g.met),key=(a,b)=>[a,b].sort().join();let 
  for(let t=0;t<200&&bs;t++){const o=shuf(S.P.map(p=>p.id)),M=[];while(o.length>3||o.length==2)M.push(o.splice(0,2));if(o.length)M.push(o);
   let s=0;for(const m of M)for(let i=0;i<m.length;i++)for(let j=0;j<i;j++)s+=met.has(key(m[i],m[j]));if(s<bs)bs=s,best=M}
  for(const m of best)for(let i=0;i<m.length;i++)for(let j=0;j<i;j++)g.met.push(key(m[i],m[j]));
- g.r++;g.M=best.map(p=>({p:[...p].sort((a,b)=>(pl(S,b).tel||0)-(pl(S,a).tel||0)),d:trek(S,'duel',6),w:null,c:null}))}
+ delete g.v;g.r++;g.M=best.map(p=>({p:[...p].sort((a,b)=>(pl(S,b).tel||0)-(pl(S,a).tel||0)),d:trek(S,'duel',6),w:null,c:null}))}
 /* ---- dobbelsteen ---- */
 const vrij=(g,id)=>{const c=g.gift[id];return g.sw[c]<3&&!(g.fz[c]>g.tc)};
 const vrijen=(g,not=[])=>g.o.filter(i=>!not.includes(i)&&vrij(g,i));
@@ -2475,6 +2480,10 @@ function act(S,a,now=Date.now()){const by=a.by,host=by===S.host,ph=S.ph,g=S.G[ph
   if(a.t=='add'){const name=String(a.name||'').trim().slice(0,16);if(!name||S.P.some(q=>q.name.toLowerCase()==name.toLowerCase()))return false;S.P.push({id:'x'+Math.random().toString(36).slice(2,9),name,tel:0,kid:a.kid?1:0});return ok()}
   if(a.t=='kick'&&a.id!=S.host&&pl(S,a.id)){S.P=S.P.filter(p=>p.id!=a.id);S.G={};S.ph='lobby';return ok()}
   if(a.t=='kid'){const p=pl(S,a.id);if(!p)return false;p.kid=p.kid?0:1;return ok()}
+  if(a.t=='een'){S.een=S.een?0:1;delete S.G.end;return ok()}
+  if(a.t=='val'&&[0,5,10,15].includes(a.v)&&val(S)!=null&&val(S)!==a.v){
+   if(ph=='dice'){if(!['sit','done'].includes(g.step.k))return false;g.sw=g.sw.map(()=>0);g.fz=g.fz.map(()=>0);g.last=null;g.log=''}
+   g.v=a.v;return ok()}
   if(a.t=='go'){if(a.ph!='lobby'){if(!START[a.ph]||S.P.length<MIN[a.ph])return false;if(!S.G[a.ph]||a.re)S.G[a.ph]=START[a.ph](S)}S.ph=a.ph;return ok()}}
  if(!g)return false;
  if(ph=='story'){if(a.t=='sig'&&host){g.k=(a.i|0)+1;g.w=a.w;g.c=(g.c||0)+1;return ok()}return false}
@@ -2508,7 +2517,7 @@ function act(S,a,now=Date.now()){const by=a.by,host=by===S.host,ph=S.ph,g=S.G[ph
   if(a.t=='verder'&&host){
    if(g.st=='teams'){g.st='wready';g.who=speler(S,g);return ok()}
    if(g.st=='wdone'){if(++g.tt<T.length){g.st='wready';g.who=speler(S,g)}else hoogste(S,g);return ok()}
-   if(g.st=='picked'){g.r++;g.pts=T.map(()=>0);if(g.r==2){g.st='song';g.song=trek(S,'lied',LIED.length);g.buzz=null;g.uit=[]}else if(g.r==3)g.st='tready';else g.st='klaar';return ok()}
+   if(g.st=='picked'){delete g.v;g.r++;g.pts=T.map(()=>0);if(g.r==2){g.st='song';g.song=trek(S,'lied',LIED.length);g.buzz=null;g.uit=[]}else if(g.r==3)g.st='tready';else g.st='klaar';return ok()}
    if(g.st=='tready'){g.st='tower';g.tm=now+180000;return ok()}
    if(g.st=='tower'){g.st='choose';g.op=T.map((_,i)=>i);return ok()}return false}
   if(a.t=='ander'&&g.st=='wready'&&(host||by==g.who)){g.who=speler(S,g);return ok()}
@@ -2525,13 +2534,13 @@ function act(S,a,now=Date.now()){const by=a.by,host=by===S.host,ph=S.ph,g=S.G[ph
   if(g.st=='pick'&&a.t=='pick'&&(host||by==g.q[0])&&(a.id=='houd'||g.vrij.includes(a.id))){const w=g.q.shift();if(a.id!='houd'){g.vrij=g.vrij.filter(i=>i!=a.id);g.done.push([w,a.id])}if(!g.q.length||!g.vrij.length)g.st='picked';return ok()}
   return false}
  if(ph=='end'){
-  if(a.t=='own'&&!g.res){const id=host&&a.id?a.id:by;if(!pl(S,id))return false;g.own[id]=a.v?1:0;return ok()}
-  if(a.t=='regel'&&host&&!g.res){const e=shuf(S.P.map(p=>p.id).filter(i=>g.own[i])),r=[];
-   if(e.length==1){const b=shuf(S.P.map(p=>p.id).filter(i=>i!=e[0]))[0];r.push([e[0],b],[b,e[0]])}else if(e.length>1)e.forEach((x,i)=>r.push([x,e[(i+1)%e.length]]));
+  if(a.t=='own'&&!g.res){const id=host&&a.id?a.id:by;if(!pl(S,id))return false;const W=S.een?[0]:[5,10,15];g.own[id]=Array.isArray(a.v)?W.filter(x=>a.v.includes(x)):a.v?W:[];return ok()}
+  if(a.t=='regel'&&host&&!g.res){const r=[];for(const v of S.een?[0]:[5,10,15]){const e=shuf(S.P.map(p=>p.id).filter(i=>[].concat(g.own[i]||[]).includes(v)));
+   if(e.length==1){const b=shuf(S.P.map(p=>p.id).filter(i=>i!=e[0]))[0];r.push([e[0],b,v],[b,e[0],v])}else if(e.length>1)e.forEach((x,i)=>r.push([x,e[(i+1)%e.length],v]))}
    g.res=r;g.o=shuf(S.P.map(p=>p.id));return ok()}
   if(a.t=='uit'&&g.res&&(host||by==g.o[g.i])&&g.i<g.o.length){g.i++;return ok()}return false}
  return false}
-if(typeof module!='undefined')module.exports={act,nieuw,ACTIE,vrijen,vrij,pl};
+if(typeof module!='undefined')module.exports={val,act,nieuw,ACTIE,vrijen,vrij,pl};
 </script><script>// Verbinding tussen de telefoons, via een gratis openbare MQTT-server. Berichten zijn versleuteld met de lobbycode.
 const LET='ABCDEFGHJKMNPQRSTUVWXYZ',SRV=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const srvOf=c=>LET.indexOf(c[0])<12?0:1;
@@ -2620,17 +2629,20 @@ const lead=x=>host?x:'';const wacht=t=>`<p class="s">${t}</p>`;
 const mag=who=>who==me?1:host?(!(pl(S,who)||{}).tel||voor==S.n?1:2):0; // 2 = spelleider mag het overnemen
 const over=who=>lok(`Kies voor ${esc(nm(S,who))}`,'voor','o');
 const kies=(op,t='one')=>`<div class="gr">${op.map(i=>btn(E(i)=='Jij'?'Jezelf':E(i),{t,id:i})).join('')}</div>`;
+const gc=()=>{const v=val(S);return v==null?'cadeau':v?`€${v}-cadeau`:'cadeaus'};
+function balk(){const v=val(S);if(v==null)return'';const g=S.G[S.ph],k=host&&(S.ph!='dice'||['sit','done'].includes(g.step.k));
+ return `<div class="val v${v}">🎁 We ruilen nu: ${v?'€'+v:'ALLE cadeaus'}</div>`+(k?`<div class="vk"><span>Wijzig:</span>${[5,10,15,0].map(x=>`<button class="mini ${x==v?'on':''}" data-a='${esc(JSON.stringify({t:'val',v:x}))}'>${x?'€'+x:'Alles'}</button>`).join('')}</div>`:'')}
 const V={
 lobby(){const lijst=S.P.map(p=>`<div class="row"><span><i class="dot ${p.tel?(isOn(p.id)?'on':''):'on'}" ${p.tel?'':'style="background:#f0cd7a"'}></i>${esc(p.name)}${p.id==S.host?' ⭐':''}${p.kid&&!host?' 🧒':''}${p.tel?'':' <small>(zonder telefoon)</small>'}</span>${lead(`<button class="mini ${p.kid?'on':''}" aria-label="Kind" data-a='${esc(JSON.stringify({t:'kid',id:p.id}))}'>🧒</button>${p.id==me?'':`<button class="mini" aria-label="Verwijder" data-kick="${p.id}">✕</button>`}`)}</div>`).join('');
  if(!host)return card('🎉','Je doet mee!','Wacht tot de spelleider begint. Laat dit scherm open.','')+`<div class="li"><b>Wie doen er mee? (${S.P.length})</b>${lijst}</div>`;
  const q=qrcode(0,'M');q.addData(link());q.make();
- return `<div class="card"><div>Scan de code met je camera</div><div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><div class="code">${code}</div></div>${lok('📲 Stuur de link','deel','g')}<div class="li"><b>Spelers (${S.P.length})</b>${lijst}<div class="row"><input type="text" id="add" maxlength="16" placeholder="Naam zonder telefoon" aria-label="Speler zonder telefoon"><button class="mini" data-f="add">Voeg toe</button></div><small>Tik op 🧒 bij de kinderen. Dan krijgt elk team een kind. Voor spelers zonder telefoon tik jij.</small></div><p class="s">Is iedereen er? Kies hieronder een spel.</p>${lok('Lobby sluiten','sluit','o')}`},
+ return `<div class="card"><div>Scan de code met je camera</div><div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><div class="code">${code}</div></div>${lok('📲 Stuur de link','deel','g')}<div class="li"><b>Spelers (${S.P.length})</b>${lijst}<div class="row"><input type="text" id="add" maxlength="16" placeholder="Naam zonder telefoon" aria-label="Speler zonder telefoon"><button class="mini" data-f="add">Voeg toe</button></div><small>Tik op 🧒 bij de kinderen. Dan krijgt elk team een kind. Voor spelers zonder telefoon tik jij.</small></div><div class="li"><b>Hoeveel cadeaus heeft iedereen?</b>${btn(S.een?'🎁 Eén cadeau':'🎁🎁🎁 Drie: €5, €10 en €15',{t:'een'},'o')}<small>Tik om te wisselen. ${S.een?'Je ruilt steeds dat ene cadeau.':'Elke ronde staat erbij welk cadeau je ruilt.'}</small></div><p class="s">Is iedereen er? Kies hieronder een spel.</p>${lok('Lobby sluiten','sluit','o')}`},
 story(){const g=S.G.story;if(host){let i=0;return `<h1>De Kerstman is de weg kwijt!</h1><p class="s">Lees voor. Tik op een gekleurd woord als je het roept. Dan springt het op alle telefoons.</p><div class="st">${VERHAAL.map(p=>'<p>'+esc(p).replace(/LINKS|RECHTS|KERSTMAN|RENDIER/g,w=>`<button class="w ${w} ${i<g.k?'d':i==g.k?'nx':''}" data-a='${esc(JSON.stringify({t:'sig',w,i}))}'>${w+(i++,'')}</button>`)+'</p>').join('')}</div><p class="s">Klaar? Ga naar ⚔️ Duel.</p>`}
- const X={LINKS:['⬅️','Geef je cadeau één plek naar links.'],RECHTS:['➡️','Geef je cadeau één plek naar rechts.'],KERSTMAN:['🎅','Wissel van stoel met je buur. Neem je cadeau mee.'],RENDIER:['🦌','Geef je cadeau twee plekken naar links.']},w=g.w;
+ const X={LINKS:['⬅️',`Geef je ${gc()} één plek naar links.`],RECHTS:['➡️',`Geef je ${gc()} één plek naar rechts.`],KERSTMAN:['🎅',S.een?'Wissel van stoel met je buur. Neem je cadeau mee.':'Wissel van stoel met je buur. Neem al je cadeaus mee.'],RENDIER:['🦌',`Geef je ${gc()} twee plekken naar links.`]},w=g.w;
  if(w&&X[w]&&Date.now()<sigT)return `<div class="card f sig ${w}"><div class="ic">${X[w][0]}</div><div class="big">${w}!</div><div style="font-size:25px;font-weight:700">${X[w][1]}</div></div>`;
- return `<h1>Spel 1: Het verhaal</h1>`+card('👂','Luister goed!','Houd je cadeau vast. Roept de spelleider een speelwoord? Dan zie je hier wat je moet doen.')},
+ return `<h1>Spel 1: Het verhaal</h1>`+card('👂','Luister goed!',`Houd je ${gc()} vast.`+' Roept de spelleider een speelwoord? Dan zie je hier wat je moet doen.')},
 duel(){const g=S.G.duel,mi=g.M.findIndex(m=>m.p.includes(me)),bezig=g.M.filter(m=>m.c==null).length;let h=`<h1>De Duelronde · ${g.r} van 3</h1>`;
- const res=m=>m.c=='houd'?`${E(m.w)} ${m.w==me?'houdt':'houdt'} het eigen cadeau.`:`${E(m.w)} en ${E(m.c)} ruilen!`;
+ const res=m=>m.c=='houd'?`${E(m.w)} ${m.w==me?'houdt':'houdt'} het eigen cadeau.`:`${E(m.w)} en ${E(m.c)} ruilen${val(S)==null?'':val(S)?` het ${gc()}`:' alle cadeaus'}!`;
  const knop=(m,i)=>m.w==null?`<b>Wie heeft gewonnen?</b><div class="gr">${m.p.map(x=>btn('🏆 '+E(x),{t:'win',m:i,id:x},'g')).join('')}</div>${btn('Ander duel',{t:'ander',m:i},'o')}`:m.c==null?`<b>${E(m.w)} ${m.w==me?'hebt':'heeft'} gewonnen! Ruilen of houden?</b><div class="gr">${m.p.filter(x=>x!=m.w).map(x=>btn('🔁 Ruil met '+E(x),{t:'kies',m:i,id:x},'g')).join('')}${btn('✋ Houden',{t:'kies',m:i,id:'houd'})}</div>${btn('Foutje? Terug',{t:'fout',m:i},'o')}`:'';
  if(mi>=0){const m=g.M[mi],d=DUEL[m.d];
   if(zegt&&m.d==2&&m.w==null&&m.p[0]==me){const i=zegt.i;if(i==10)return h+card('🏁','Tien opdrachten!','Alles goed gedaan? Dan wint de ander.')+lok('Terug naar het duel','zstop','g');const t=DOE[zegt.d[i]],k=zegt.z[i];return h+`<div class="card f"><div>Opdracht ${i+1} van 10. Lees precies voor:</div><div class="big">${k?'“Kerstman zegt: '+t[0].toLowerCase()+t.slice(1)+'!”':'“'+t+'!”'}</div><b style="color:${k?'#14532d':'#b3261e'}">${k?'✅ Wel doen':'⛔ Niet doen!'}</b></div>`+lok('Volgende opdracht','znext','g')+lok('Iemand deed het fout','zstop','o')}
@@ -2642,9 +2654,9 @@ duel(){const g=S.G.duel,mi=g.M.findIndex(m=>m.p.includes(me)),bezig=g.M.filter(m
  else h+=card('⏳','Even wachten','Je doet mee vanaf de volgende ronde.','');
  return h+lead(`<div class="li"><b>Andere duels</b>${g.M.map((m,i)=>i==mi?'':`<div style="border-top:1px solid #ffffff40;padding-top:8px;display:flex;flex-direction:column;gap:8px"><span>${m.p.map(E).join(' – ')}: ${DUEL[m.d][0]} ${m.c!=null?'✅ '+res(m):DUEL[m.d][1]+(m.w!=null?' · 🏆 '+E(m.w):'')}</span>${m.c==null&&(m.p.every(x=>!pl(S,x).tel)||voor==S.n)?knop(m,i):''}</div>`).join('')}${bezig&&voor!=S.n?lok('Iets voor een ander invullen','voor','o'):''}</div>${g.r<3?btn(bezig?`Volgende ronde (nog ${bezig} bezig)`:'Volgende ronde ➜',{t:'next'},bezig?'o':'g'):'<p class="s">Dit was de laatste ronde.</p>'}${lok('Opnieuw beginnen','opnieuw','o')}`)},
 dice(){const g=S.G.dice,s=g.step,i=g.o.indexOf(me),L=g.o.length;let h=`<h1>Dobbelsteen en kaarten</h1>`;
- if(s.k=='sit')return h+card('🪑','Zoek je plek',i<0?'':`Links van jou zit <b>${E(g.o[(i+1)%L])}</b>.<br>Rechts van jou zit <b>${E(g.o[(i+L-1)%L])}</b>.`,'')+lead(`<div class="li"><b>Zo zit de kring, steeds naar links:</b><span>${g.o.map(E).join(' → ')}</span></div>${btn('Iedereen zit. Begin!',{t:'begin'},'g')}`);
+ if(s.k=='sit')return h+card('🪑','Zoek je plek',i<0?'':(val(S)==null?'':`Leg je <b>${gc()}</b> voor je neer.<br>`)+`Links van jou zit <b>${E(g.o[(i+1)%L])}</b>.<br>Rechts van jou zit <b>${E(g.o[(i+L-1)%L])}</b>.`,'')+lead(`<div class="li"><b>Zo zit de kring, steeds naar links:</b><span>${g.o.map(E).join(' → ')}</span></div>${btn('Iedereen zit. Begin!',{t:'begin'},'g')}`);
  const slot=g.o.filter(x=>g.sw[g.gift[x]]>2),ijs=g.o.filter(x=>g.sw[g.gift[x]]<3&&g.fz[g.gift[x]]>g.tc);
- const info=`<div class="li">${i>=0?`<span>🎁 Jouw cadeau: ${slot.includes(me)?'<b>op slot 🔒</b>':ijs.includes(me)?'<b>bevroren 🧊</b>':`${g.sw[g.gift[me]]} van de 3 keer geruild`}</span>`:'<span>Je doet mee vanaf de volgende ronde.</span>'}${slot.length?`<span>🔒 Op slot: ${slot.map(E).join(', ')}</span>`:''}${ijs.length?`<span>🧊 Bevroren: ${ijs.map(E).join(', ')}</span>`:''}</div>`;
+ const info=`<div class="li">${i>=0?`<span>🎁 Jouw ${gc()}: ${slot.includes(me)?'<b>op slot 🔒</b>':ijs.includes(me)?'<b>bevroren 🧊</b>':`${g.sw[g.gift[me]]} van de 3 keer geruild`}</span>`:'<span>Je doet mee vanaf de volgende ronde.</span>'}${slot.length?`<span>🔒 Op slot: ${slot.map(E).join(', ')}</span>`:''}${ijs.length?`<span>🧊 Bevroren: ${ijs.map(E).join(', ')}</span>`:''}</div>`;
  if(s.k=='done')return h+card('🏁','Ronde klaar!',g.log||'Iedereen is geweest.','')+lead((vrijen(g).length>1?btn('Nog een ronde',{t:'nog'},'g'):'')+'<p class="s">Genoeg? Ga naar 🏆 Teams.</p>'+lok('Opnieuw beginnen','opnieuw','o'))+info;
  const c=g.card&&ACTIE[g.card],w=s.who,m=mag(w);
  h+=`<p class="s"><b>${w==me?'👉 Jij bent aan de beurt!':'Aan de beurt: '+E(w)}</b></p>`;
@@ -2670,12 +2682,14 @@ team(){const g=S.G.team,T=g.T,mt=T.findIndex(t=>t.includes(me)),tn=k=>TEAM[k][0]
  if(st=='choose')return h+card('📏','Wie heeft gewonnen?',g.r==3?'Handen los! Meet de torens.':g.pts?'Gelijkspel! De spelleider beslist, bijvoorbeeld met steen, papier, schaar.':'','')+lead(`<div class="gr">${g.op.map(k=>btn(tn(k),{t:'team',k})).join('')}</div>`);
  const ruils=g.done&&g.done.length?`<div class="li"><b>Deze mensen ruilen:</b>${g.done.map(([a,b])=>`<span ${a==me||b==me?'style="color:#f6d98c;font-weight:800"':''}>🔁 ${E(a)} en ${E(b)}</span>`).join('')}</div>`:'';
  if(st=='pick'){const w=g.q[0],m=mag(w);return h+card('🏆',tn(g.win)+' wint!',w==me?'<b>Jij mag kiezen: met wie ruil je?</b>':`${E(w)} kiest met wie er geruild wordt.`,'')+(m==1?kies(g.vrij,'pick')+btn('✋ Ik houd mijn cadeau',{t:'pick',id:'houd'},'o'):m==2?over(w):'')+ruils}
- if(st=='picked')return h+card('🔁','Nu ruilen!',ruils?'Zoek elkaar op en ruil jullie cadeaus.':'Niemand wilde ruilen.','')+ruils+verder(g.r<3?'Start ronde '+(g.r+1):'Klaar');
+ if(st=='picked')return h+card('🔁','Nu ruilen!',ruils?`Zoek elkaar op en ruil ${val(S)==null?'jullie cadeaus':val(S)?`jullie ${gc()}`:'<b>alle</b> cadeaus'}.`:'Niemand wilde ruilen.','')+ruils+verder(g.r<3?'Start ronde '+(g.r+1):'Klaar');
  return h+card('🎊','De Teamstrijd is klaar!','Tijd om de cadeaus open te maken.','')+bord(0)+lead('<p class="s">Ga naar 🎁 Einde.</p>'+lok('Opnieuw beginnen','opnieuw','o'))},
-end(){const g=S.G.end;let h='<h1>Cadeaus openmaken</h1>';const J=(id,v)=>`data-a='${esc(JSON.stringify({t:'own',id,v}))}'`;
- if(!g.res){const v=g.own[me];return h+card('🎁','Heb je je eigen cadeau?','Kijk naar de naam op de achterkant. Nog niet openmaken!','')+`<div class="gr">${btn((v===1?'✓ ':'')+'Ja, het is van mij',{t:'own',v:1},v===1?'sel':'')}${btn((v===0?'✓ ':'')+'Nee',{t:'own',v:0},v===0?'sel':'')}</div>`+lead(`<div class="li"><b>Antwoorden (${Object.keys(g.own).length} van ${S.P.length})</b>${S.P.filter(p=>p.id!=me).map(p=>`<div class="row"><span>${esc(p.name)}${g.own[p.id]==null?' …':''}</span><button class="mini ${g.own[p.id]===1?'on':''}" ${J(p.id,1)}>Eigen</button><button class="mini ${g.own[p.id]===0?'on':''}" ${J(p.id,0)}>Nee</button></div>`).join('')}</div>${btn('Regel de laatste ruil',{t:'regel'},'g')}`)}
- const geef=g.res.find(r=>r[0]==me);
- if(g.i<0)return h+(g.res.length?card('🔁',geef?'Geef je cadeau aan '+E(geef[1]):'Laatste ruil',geef?'Dan heeft niemand zijn eigen cadeau.':'Jij hoeft niets te doen.','')+`<div class="li">${g.res.map(([a,b])=>`<span>🎁 ${E(a)} → ${E(b)}</span>`).join('')}</div>`:card('🎉','Niemand heeft zijn eigen cadeau!','Er hoeft niet meer geruild te worden.',''))+lead(btn('Start met uitpakken',{t:'uit'},'g'));
+end(){const g=S.G.end;let h='<h1>Cadeaus openmaken</h1>';const W=S.een?[0]:[5,10,15];
+ const zet=(id,v)=>{const o=Array.isArray(g.own[id])?g.own[id]:[];return {t:'own',id,v:v==null?[]:o.includes(v)?o.filter(x=>x!=v):[...o,v]}},heeft=(id,v)=>{const o=g.own[id];return Array.isArray(o)&&(v==null?!o.length:o.includes(v))};
+ const mini=(id,v)=>`<button class="mini ${heeft(id,v)?'on':''}" data-a='${esc(JSON.stringify(zet(id,v)))}'>${v==null?'Nee':v?'€'+v:'Eigen'}</button>`;
+ if(!g.res)return h+card('🎁',S.een?'Heb je je eigen cadeau?':'Heb je je eigen cadeau terug?',S.een?'Kijk naar de naam op de achterkant. Nog niet openmaken!':'Kijk naar de naam op alle drie de cadeaus. Tik aan wat van jou is. Nog niet openmaken!','')+`<div class="gr">${W.map(v=>btn((heeft(me,v)?'✓ ':'')+(v?`€${v} is van mij`:'Ja, het is van mij'),zet(me,v),heeft(me,v)?'sel':'')).join('')}${btn((heeft(me)?'✓ ':'')+'Nee',zet(me),heeft(me)?'sel':'')}</div>`+lead(`<div class="li"><b>Antwoorden (${Object.keys(g.own).length} van ${S.P.length})</b>${S.P.filter(p=>p.id!=me).map(p=>`<div class="row"><span>${esc(p.name)}${g.own[p.id]==null?' …':''}</span>${W.map(v=>mini(p.id,v)).join('')}${mini(p.id)}</div>`).join('')}</div>${btn('Regel de laatste ruil',{t:'regel'},'g')}`);
+ const geef=g.res.filter(r=>r[0]==me);
+ if(g.i<0)return h+(g.res.length?card('🔁',geef.length?geef.map(x=>`Geef je ${x[2]?`€${x[2]}-cadeau`:'cadeau'} aan ${E(x[1])}`).join('<br>'):'Laatste ruil',geef.length?'Dan heeft niemand zijn eigen cadeau.':'Jij hoeft niets te doen.','')+`<div class="li">${g.res.map(([a,b,v])=>`<span>🎁 ${v?`<b>€${v}</b> `:''}${E(a)} → ${E(b)}</span>`).join('')}</div>`:card('🎉','Niemand heeft zijn eigen cadeau!','Er hoeft niet meer geruild te worden.',''))+lead(btn('Start met uitpakken',{t:'uit'},'g'));
  if(g.i<g.o.length){const w=g.o[g.i];return h+card('🎁',w==me?'Jij mag uitpakken!':E(w)+' pakt uit!',`${g.i+1} van ${g.o.length}`)+(w==me||host?btn('Volgende ➜',{t:'uit'},'g'):'')}
  return h+card('🎄','Fijne kerst allemaal!','Bedankt voor het meespelen. Proost! 🥂')+lead(lok('Opnieuw beginnen','opnieuw','o'))}};
 let sigT=0,sigC=null;
@@ -2683,12 +2697,12 @@ function beurtVan(){const g=S.G[S.ph];if(!g)return'';if(S.ph=='dice')return g.st
 function teken(){if(!S||!pl(S,me))return;if(pn!=S.n){pn=S.n;sel=[]}
  const st=S.G.story;if(S.ph=='story'&&st){if(sigC!==null&&st.c&&st.c!=sigC){sigT=Date.now()+9000;if(!host){const f={LINKS:440,RECHTS:660,KERSTMAN:880,RENDIER:550}[st.w];beep(f,.25);beep(f*1.25,.3,.2);tril([250,80,250])}setTimeout(()=>{if(S&&S.ph=='story'&&!host)teken()},9100)}sigC=st.c||0}
  const b=beurtVan();if(b&&b!=mijn&&!host){beep(700,.15);beep(930,.2,.15);tril([120,60,120])}mijn=b;
- if(S.ph!='duel')zegt=null;kop();toon(V[S.ph]());
+ if(S.ph!='duel')zegt=null;kop();toon(V[S.ph]().replace('</h1>',()=>'</h1>'+balk()));
  $('#n').innerHTML=host?TAB.map(([k,i,t])=>`<button class="${S.ph==k?'on':''}" ${k!='lobby'&&S.P.length<MIN[k]?'disabled':''} data-go="${k}"><span>${i}</span>${t}</button>`).join(''):''}
-let vast=0;document.addEventListener('click',e=>{awake();const b=e.target.closest('button');if(!b||b.disabled)return;if(!ac)beep(1,.01);const d=b.dataset;
+let vast=0,vastA='';document.addEventListener('click',e=>{awake();const b=e.target.closest('button');if(!b||b.disabled)return;if(!ac)beep(1,.01);const d=b.dataset;
  if(d.f)return F[d.f]();if(d.go)return doe({t:'go',ph:d.go});if(d.sel){sel=sel.includes(d.sel)?sel.filter(x=>x!=d.sel):[...sel,d.sel].slice(-2);return teken()}
  if(d.kick){if(confirm(`${nm(S,d.kick)} verwijderen? De spellen beginnen dan opnieuw.`))doe({t:'kick',id:d.kick});return}
- if(d.a){if(!host){if(Date.now()-vast<250)return;vast=Date.now()}doe(JSON.parse(d.a))}});
+ if(d.a){if(!host){if(Date.now()-vast<250&&d.a==vastA)return;vast=Date.now();vastA=d.a}doe(JSON.parse(d.a))}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('input')){const f={add:'add'}[e.target.id];if(f)F[f]();else document.querySelector('#m .b.g').click()}});
 /* ---------- begin ---------- */
 (async()=>{const h=location.hash.slice(1).toUpperCase(),s=LS.get('sessie'),vers=s&&Date.now()-s.t<432e5;
